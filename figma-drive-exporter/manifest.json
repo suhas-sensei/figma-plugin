@@ -1,0 +1,16 @@
+{
+  "name": "Drive Exporter",
+  "id": "drive-exporter-plugin",
+  "api": "1.0.0",
+  "main": "code.js",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "editorType": ["figma"],
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://script.google.com",
+      "https://script.googleusercontent.com"
+    ]
+  }
+}

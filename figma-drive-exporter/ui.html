@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    color: var(--figma-color-text, #333);
+    background: var(--figma-color-bg, #fff);
+    padding: 16px;
+    line-height: 1.5;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+  .hidden { display: none !important; }
+
+  /* ── Typography ── */
+  h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--figma-color-text-secondary, #666);
+    margin-bottom: 4px;
+  }
+
+  /* ── Inputs ── */
+  input, select {
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--figma-color-border, #ddd);
+    border-radius: 6px;
+    background: var(--figma-color-bg, #fff);
+    color: var(--figma-color-text, #333);
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  input:focus, select:focus {
+    border-color: var(--figma-color-bg-brand, #0d99ff);
+    box-shadow: 0 0 0 1px var(--figma-color-bg-brand, #0d99ff);
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  .btn-primary {
+    background: var(--figma-color-bg-brand, #0d99ff);
+    color: var(--figma-color-text-onbrand, #fff);
+    width: 100%;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--figma-color-text, #333);
+    border: 1px solid var(--figma-color-border, #ddd);
+  }
+  .btn-link {
+    background: none;
+    border: none;
+    color: var(--figma-color-text-brand, #0d99ff);
+    padding: 0;
+    height: auto;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* ── Layout helpers ── */
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+
+  .selection-info {
+    text-align: center;
+    padding: 16px 0;
+    color: var(--figma-color-text-secondary, #666);
+  }
+  .selection-count {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--figma-color-text, #333);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── Progress ── */
+  .progress-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: var(--figma-color-border, #ddd);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--figma-color-bg-brand, #0d99ff);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 11px;
+    color: var(--figma-color-text-secondary, #666);
+    margin-bottom: 8px;
+  }
+
+  /* ── Log ── */
+  .log {
+    max-height: 160px;
+    overflow-y: auto;
+    font-size: 11px;
+  }
+  .log-item {
+    padding: 3px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    word-break: break-word;
+  }
+  .log-item.success { color: var(--figma-color-text-success, #1bc47d); }
+  .log-item.error   { color: var(--figma-color-text-danger, #f24822); }
+  .log-item.pending  { color: var(--figma-color-text-secondary, #999); }
+
+  /* ── Setup panel ── */
+  .setup-steps {
+    background: var(--figma-color-bg-secondary, #f5f5f5);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .setup-steps ol { padding-left: 18px; }
+  .setup-steps li { margin-bottom: 2px; }
+  .setup-steps code {
+    background: var(--figma-color-bg-tertiary, #e8e8e8);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .status-badge.ok {
+    background: rgba(27,196,125,0.1);
+    color: var(--figma-color-text-success, #1bc47d);
+  }
+  .status-badge.no {
+    background: rgba(242,72,34,0.1);
+    color: var(--figma-color-text-danger, #f24822);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--figma-color-border, #ddd);
+    margin: 16px 0;
+  }
+
+  .folder-preview {
+    background: var(--figma-color-bg-secondary, #f5f5f5);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 11px;
+    margin-bottom: 14px;
+    color: var(--figma-color-text-secondary, #666);
+    line-height: 1.6;
+  }
+  .folder-preview strong {
+    color: var(--figma-color-text, #333);
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ SETUP VIEW ════════════════════ -->
+<div id="setup-view" class="view">
+  <h2>Connect to Google Drive</h2>
+
+  <div class="setup-steps">
+    <strong>One-time setup (free):</strong>
+    <ol>
+      <li>Go to <strong>script.google.com</strong> and create a New Project</li>
+      <li>Paste the Apps Script code (included with this plugin)</li>
+      <li>Edit <code>MY_SECRET</code> in the <code>setupSecret</code> function</li>
+      <li>Select <code>setupSecret</code> from the dropdown, click Run</li>
+      <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong></li>
+      <li>Execute as: <strong>Me</strong> &nbsp;|&nbsp; Access: <strong>Anyone</strong></li>
+      <li>Copy the deployment URL below</li>
+    </ol>
+  </div>
+
+  <label>Apps Script URL</label>
+  <input type="text" id="input-url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false" />
+
+  <label>Secret</label>
+  <input type="password" id="input-secret" placeholder="Same secret you set in setupSecret()" spellcheck="false" />
+
+  <div class="row" style="margin-top:4px">
+    <button class="btn btn-secondary" id="btn-test">Test</button>
+    <button class="btn btn-primary" id="btn-save">Save &amp; Continue</button>
+  </div>
+
+  <div id="test-result" style="margin-top:10px;font-size:11px"></div>
+</div>
+
+<!-- ════════════════════ EXPORT VIEW ════════════════════ -->
+<div id="export-view" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0">Export to Drive</h2>
+    <button class="btn-link" id="btn-settings">Settings</button>
+  </div>
+
+  <div id="connection-status"></div>
+
+  <div class="row">
+    <div>
+      <label>Format</label>
+      <select id="sel-format">
+        <option value="PNG">PNG</option>
+        <option value="JPG">JPG</option>
+        <option value="SVG">SVG</option>
+        <option value="PDF">PDF</option>
+      </select>
+    </div>
+    <div id="scale-group">
+      <label>Scale</label>
+      <select id="sel-scale">
+        <option value="0.5">0.5x</option>
+        <option value="1">1x</option>
+        <option value="2" selected>2x</option>
+        <option value="3">3x</option>
+        <option value="4">4x</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="selection-info">
+    <span class="selection-count" id="sel-count">0</span>
+    layers selected
+  </div>
+
+  <div id="folder-preview" class="folder-preview hidden"></div>
+
+  <button class="btn btn-primary" id="btn-export" disabled>
+    Export to Google Drive
+  </button>
+
+  <div id="progress-area" class="hidden">
+    <div class="divider"></div>
+    <div class="progress-text" id="progress-text">Preparing...</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   State
+   ══════════════════════════════════════════════════ */
+var settings = { scriptUrl: '', secret: '', format: 'PNG', scale: 2 };
+var selectionCount = 0;
+var isExporting = false;
+var uploadQueue = [];
+var uploadedCount = 0;
+var totalCount = 0;
+var errorCount = 0;
+
+/* ══════════════════════════════════════════════════
+   DOM refs
+   ══════════════════════════════════════════════════ */
+var setupView       = document.getElementById('setup-view');
+var exportView      = document.getElementById('export-view');
+var inputUrl        = document.getElementById('input-url');
+var inputSecret     = document.getElementById('input-secret');
+var btnTest         = document.getElementById('btn-test');
+var btnSave         = document.getElementById('btn-save');
+var testResult      = document.getElementById('test-result');
+var btnSettings     = document.getElementById('btn-settings');
+var connectionStatus = document.getElementById('connection-status');
+var selFormat       = document.getElementById('sel-format');
+var selScale        = document.getElementById('sel-scale');
+var scaleGroup      = document.getElementById('scale-group');
+var selCount        = document.getElementById('sel-count');
+var folderPreview   = document.getElementById('folder-preview');
+var btnExport       = document.getElementById('btn-export');
+var progressArea    = document.getElementById('progress-area');
+var progressText    = document.getElementById('progress-text');
+var progressFill    = document.getElementById('progress-fill');
+var logEl           = document.getElementById('log');
+
+/* ══════════════════════════════════════════════════
+   View switching
+   ══════════════════════════════════════════════════ */
+function showView(name) {
+  setupView.classList.remove('active');
+  exportView.classList.remove('active');
+  if (name === 'setup') {
+    setupView.classList.add('active');
+    inputUrl.value = settings.scriptUrl;
+    inputSecret.value = settings.secret;
+    testResult.innerHTML = '';
+  } else {
+    exportView.classList.add('active');
+    updateConnectionBadge();
+  }
+}
+
+function updateConnectionBadge() {
+  connectionStatus.innerHTML = settings.scriptUrl
+    ? '<div class="status-badge ok">Connected</div>'
+    : '<div class="status-badge no">Not connected</div>';
+}
+
+function updateSelectionCount(n) {
+  selectionCount = n;
+  selCount.textContent = n;
+  btnExport.disabled = (n === 0) || isExporting || !settings.scriptUrl;
+}
+
+/* ══════════════════════════════════════════════════
+   Format / scale
+   ══════════════════════════════════════════════════ */
+selFormat.addEventListener('change', function () {
+  settings.format = selFormat.value;
+  scaleGroup.style.visibility =
+    (selFormat.value === 'SVG' || selFormat.value === 'PDF') ? 'hidden' : 'visible';
+  postPlugin({ type: 'save-export-prefs', format: settings.format, scale: settings.scale });
+});
+
+selScale.addEventListener('change', function () {
+  settings.scale = parseFloat(selScale.value);
+  postPlugin({ type: 'save-export-prefs', format: settings.format, scale: settings.scale });
+});
+
+/* ══════════════════════════════════════════════════
+   Settings buttons
+   ══════════════════════════════════════════════════ */
+btnTest.addEventListener('click', async function () {
+  var url = inputUrl.value.trim();
+  var secret = inputSecret.value.trim();
+  if (!url || !secret) {
+    testResult.innerHTML = '<span style="color:var(--figma-color-text-danger,#f24822)">Fill in both fields.</span>';
+    return;
+  }
+  testResult.innerHTML = '<span style="color:var(--figma-color-text-secondary,#999)">Testing...</span>';
+  try {
+    var sep = url.indexOf('?') === -1 ? '?' : '&';
+    var res = await fetch(url + sep + 'secret=' + encodeURIComponent(secret), {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    var text = await res.text();
+    var data = JSON.parse(text);
+    if (data.success) {
+      testResult.innerHTML = '<span style="color:var(--figma-color-text-success,#1bc47d)">Connection successful!</span>';
+    } else {
+      testResult.innerHTML = '<span style="color:var(--figma-color-text-danger,#f24822)">' + (data.error || 'Failed') + '</span>';
+    }
+  } catch (err) {
+    testResult.innerHTML = '<span style="color:var(--figma-color-text-danger,#f24822)">Error: ' + escHtml(err.message) + '</span>';
+  }
+});
+
+btnSave.addEventListener('click', function () {
+  var url = inputUrl.value.trim();
+  var secret = inputSecret.value.trim();
+  if (!url || !secret) {
+    testResult.innerHTML = '<span style="color:var(--figma-color-text-danger,#f24822)">Both fields are required.</span>';
+    return;
+  }
+  settings.scriptUrl = url;
+  settings.secret = secret;
+  postPlugin({ type: 'save-settings', scriptUrl: url, secret: secret });
+  showView('export');
+});
+
+btnSettings.addEventListener('click', function () { showView('setup'); });
+
+/* ══════════════════════════════════════════════════
+   Export button
+   ══════════════════════════════════════════════════ */
+btnExport.addEventListener('click', function () {
+  if (isExporting || !settings.scriptUrl) return;
+  isExporting = true;
+  uploadQueue = [];
+  uploadedCount = 0;
+  errorCount = 0;
+  totalCount = 0;
+  logEl.innerHTML = '';
+  progressArea.classList.remove('hidden');
+  progressFill.style.width = '0%';
+  progressText.textContent = 'Exporting frames...';
+  btnExport.disabled = true;
+  btnExport.textContent = 'Exporting...';
+
+  postPlugin({
+    type: 'start-export',
+    format: selFormat.value,
+    scale: parseFloat(selScale.value)
+  });
+});
+
+/* ══════════════════════════════════════════════════
+   Base64 helper (chunked to avoid stack overflow)
+   ══════════════════════════════════════════════════ */
+function uint8ToBase64(arr) {
+  var bytes = (arr instanceof Uint8Array) ? arr : new Uint8Array(arr);
+  var bin = '';
+  var chunk = 8192;
+  for (var i = 0; i < bytes.length; i += chunk) {
+    var end = Math.min(i + chunk, bytes.length);
+    for (var j = i; j < end; j++) {
+      bin += String.fromCharCode(bytes[j]);
+    }
+  }
+  return btoa(bin);
+}
+
+/* ══════════════════════════════════════════════════
+   Upload a single file to Google Drive via Apps Script
+   ══════════════════════════════════════════════════ */
+async function uploadFile(item) {
+  var base64 = uint8ToBase64(item.bytes);
+
+  var payload = {
+    secret:      settings.secret,
+    fileName:    item.fileName,
+    fileData:    base64,
+    mimeType:    item.mimeType,
+    projectName: item.projectName,
+    pageName:    item.pageName
+  };
+
+  var res = await fetch(settings.scriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
+  });
+
+  var text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error('Bad response: ' + text.substring(0, 120));
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   Process the upload queue one-by-one
+   ══════════════════════════════════════════════════ */
+async function processQueue() {
+  for (var i = 0; i < uploadQueue.length; i++) {
+    var item = uploadQueue[i];
+    var row = addLog(item.fileName, 'pending');
+
+    try {
+      var result = await uploadFile(item);
+      if (result.success) {
+        uploadedCount++;
+        row.className = 'log-item success';
+        row.textContent = item.fileName + '  ->  ' + result.path;
+      } else {
+        errorCount++;
+        row.className = 'log-item error';
+        row.textContent = item.fileName + ': ' + (result.error || 'failed');
+      }
+    } catch (err) {
+      errorCount++;
+      row.className = 'log-item error';
+      row.textContent = item.fileName + ': ' + err.message;
+    }
+
+    updateProgress();
+  }
+
+  // Finished
+  isExporting = false;
+  btnExport.disabled = (selectionCount === 0) || !settings.scriptUrl;
+  btnExport.textContent = 'Export to Google Drive';
+
+  if (errorCount === 0) {
+    progressText.textContent = 'Done! ' + uploadedCount + ' file' + (uploadedCount !== 1 ? 's' : '') + ' saved to Google Drive.';
+    postPlugin({ type: 'notify', message: uploadedCount + ' files exported to Google Drive' });
+  } else {
+    progressText.textContent = uploadedCount + ' succeeded, ' + errorCount + ' failed.';
+    postPlugin({ type: 'notify', message: 'Export finished with ' + errorCount + ' error(s)', error: true });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   Log + progress helpers
+   ══════════════════════════════════════════════════ */
+function addLog(text, cls) {
+  var div = document.createElement('div');
+  div.className = 'log-item ' + cls;
+  div.textContent = text;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+  return div;
+}
+
+function updateProgress() {
+  var done = uploadedCount + errorCount;
+  var pct = totalCount > 0 ? Math.round((done / totalCount) * 100) : 0;
+  progressFill.style.width = pct + '%';
+  progressText.textContent = 'Uploading ' + done + ' / ' + totalCount + '...';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function postPlugin(msg) {
+  parent.postMessage({ pluginMessage: msg }, '*');
+}
+
+/* ══════════════════════════════════════════════════
+   Messages from plugin sandbox (code.js)
+   ══════════════════════════════════════════════════ */
+window.onmessage = function (event) {
+  var msg = event.data.pluginMessage;
+  if (!msg) return;
+
+  switch (msg.type) {
+
+    case 'init':
+      settings.scriptUrl = msg.settings.scriptUrl || '';
+      settings.secret    = msg.settings.secret    || '';
+      settings.format    = msg.settings.format    || 'PNG';
+      settings.scale     = msg.settings.scale     || 2;
+      selFormat.value = settings.format;
+      selScale.value  = String(settings.scale);
+      scaleGroup.style.visibility =
+        (settings.format === 'SVG' || settings.format === 'PDF') ? 'hidden' : 'visible';
+      updateSelectionCount(msg.selectionCount || 0);
+      showView(settings.scriptUrl ? 'export' : 'setup');
+      break;
+
+    case 'settings-saved':
+      break;
+
+    case 'selection-changed':
+      updateSelectionCount(msg.count);
+      break;
+
+    case 'export-begin':
+      totalCount = msg.total;
+      updateProgress();
+      break;
+
+    case 'item-ready':
+      uploadQueue.push(msg);
+      break;
+
+    case 'item-error':
+      errorCount++;
+      addLog(msg.name + ': ' + msg.error, 'error');
+      updateProgress();
+      break;
+
+    case 'item-skip':
+      addLog(msg.name + ' (cannot export this type)', 'error');
+      break;
+
+    case 'export-end':
+      // All frames received — start uploading to Drive
+      processQueue();
+      break;
+
+    case 'error':
+      isExporting = false;
+      btnExport.disabled = (selectionCount === 0) || !settings.scriptUrl;
+      btnExport.textContent = 'Export to Google Drive';
+      progressArea.classList.remove('hidden');
+      addLog(msg.message, 'error');
+      break;
+  }
+};
+</script>
+</body>
+</html>
